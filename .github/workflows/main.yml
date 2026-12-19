@@ -1,21 +1,22 @@
-name: "Build kernel"             
+name: "Build kernel"
 on:
   push:
-    branches: ksu 
+    branches: ksu
   schedule:
-    - cron: 0 4 * * * 
-  workflow_dispatch:                                  
+    - cron: 0 4 * * *
+  workflow_dispatch:
 jobs:
   build:
     name: "Build kernel"
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout kernel source                  
+    - name: Checkout kernel source
       uses: actions/checkout@v3.3.0
     - name: Checkout KernelSU
       uses: actions/checkout@v3.3.0
       with:
-        repository: tiann/KernelSU
+        repository: SukiSU-Nova/SukiSU-Nova
+        ref: builtin
         path: KernelSU
         fetch-depth: 0
     - name: Checkout AnyKernel
@@ -23,16 +24,16 @@ jobs:
       with:
         repository: guh0613/AnyKernel3
         path: zipper
-    - name: Android kernel build                    
+    - name: Android kernel build
       uses: guh0613/android-kernel-actions@master
       id: build
       env:
         PYTHON_VERSION: 2
       with:
-        arch: arm64                                  
-        compiler: clang/10/binutils                               
-        defconfig: 19081_debug_defconfig                    
-        image: Image-dtb                           
+        arch: arm64
+        compiler: clang/10/binutils
+        defconfig: 19081_debug_defconfig
+        image: Image-dtb
     - name: Upload final output
       uses: actions/upload-artifact@v3.1.2
       with:
