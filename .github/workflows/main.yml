@@ -19,6 +19,8 @@ jobs:
         ref: builtin
         path: KernelSU
         fetch-depth: 0
+    - name: Patch SukiSU static_call include (4.14)
+      run: sed -i 's|#include <linux/static_call.h>|/* #include <linux/static_call.h> */|' KernelSU/kernel/kernel_includes.h
     - name: Checkout AnyKernel
       uses: actions/checkout@v4
       with:
