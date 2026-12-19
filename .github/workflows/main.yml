@@ -12,15 +12,13 @@ jobs:
     steps:
     - name: Checkout kernel source
       uses: actions/checkout@v4
-    - name: Checkout KernelSU
-      uses: actions/checkout@v4
-      with:
-        repository: SukiSU-Nova/SukiSU-Nova
-        ref: builtin
-        path: KernelSU
-        fetch-depth: 0
-    - name: Patch SukiSU static_call include (4.14)
-      run: sed -i 's|#include <linux/static_call.h>|/* #include <linux/static_call.h> */|' KernelSU/kernel/kernel_includes.h
+    - name: Clone SukiSU-Nova (builtin) and patch
+      run: |
+        rm -rf KernelSU
+        git clone --depth=1 --branch builtin https://github.com/SukiSU-Nova/SukiSU-Nova.git KernelSU
+        sed -i 's|#include <linux/static_call.h>|/* #include <linux/static_call.h> */|' KernelSU/kernel/kernel_includes.h
+        ls -la KernelSU/kernel/kernel_includes.h
+        grep -n static_call KernelSU/kernel/kernel_includes.h
     - name: Checkout AnyKernel
       uses: actions/checkout@v4
       with:
