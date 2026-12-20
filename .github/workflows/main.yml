@@ -20,10 +20,12 @@ jobs:
         sed -i 's|if (!access_ok(u64_to_user_ptr(cmd.result_code), sizeof(result))) return -EFAULT;|if (!ksu_access_ok(u64_to_user_ptr(cmd.result_code), sizeof(result))) return -EFAULT;|' KernelSU/kernel/extension/kpm/kpm.c
         sed -i 's|names = kvcalloc(cmd.count, sizeof(\*names), GFP_KERNEL);|names = kvmalloc_array(cmd.count, sizeof(*names), GFP_KERNEL \| __GFP_ZERO);|' KernelSU/kernel/supercall/dispatch.c
         sed -i 's|addrs = kvcalloc(cmd.count, sizeof(\*addrs), GFP_KERNEL);|addrs = kvmalloc_array(cmd.count, sizeof(*addrs), GFP_KERNEL \| __GFP_ZERO);|' KernelSU/kernel/supercall/dispatch.c
+        sed -i 's|VERSION_BASE    := 30000|VERSION_BASE    := 34000|' KernelSU/kernel/Makefile
         echo "=== 验证补丁 ==="
         grep -n "static_call" KernelSU/kernel/kernel_includes.h
         grep -n "ksu_access_ok" KernelSU/kernel/extension/kpm/kpm.c
         grep -n "kvmalloc_array" KernelSU/kernel/supercall/dispatch.c
+        grep -n "VERSION_BASE" KernelSU/kernel/Makefile
     - name: Checkout AnyKernel
       uses: actions/checkout@v4
       with:
