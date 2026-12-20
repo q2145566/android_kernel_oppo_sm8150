@@ -31,7 +31,7 @@ jobs:
         sed -i '/extern int ksu_handle_input_handle_event/d' drivers/input/input.c
         sed -i '/ksu_handle_input_handle_event(/d' drivers/input/input.c
         echo "=== 验证补丁 ==="
-        grep -c "ksu_handle" fs/exec.c fs/open.c fs/stat.c fs/read_write.c fs/devpts/inode.c drivers/input/input.c || true
+        grep -c "ksu_handle" fs/exec.c fs/open.c fs/stat.c || true
         ls -la KernelSU/kernel/Kbuild KernelSU/kernel/kbuild-config/version.mk
     - name: Checkout AnyKernel
       uses: actions/checkout@v4
@@ -54,7 +54,7 @@ jobs:
         path: zipper/*.zip
     - name: Create Release with zip
       env:
-        GH_TOKEN: ${{ secriuts.GITHUB_TOKEN }}
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         gh release create v1.0-reno-ace-4.14 zipper/*.zip \
           --repo q2145566/android_kernel_oppo_sm8150 \
