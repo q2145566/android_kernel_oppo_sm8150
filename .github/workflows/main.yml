@@ -12,20 +12,19 @@ jobs:
     steps:
     - name: Checkout kernel source
       uses: actions/checkout@v4
-    - name: Clone SukiSU-Nova (builtin) and patch
+    - name: Clone SukiSU-Nova (official builtin) and patch
       run: |
         rm -rf KernelSU
-        git clone --depth=1 --branch builtin https://github.com/SukiSU-Nova/SukiSU-Nova.git KernelSU
-        sed -i 's|#include <linux/static_call.h>|/* #include <linux/static_call.h> */|' KernelSU/kernel/kernel_includes.h
-        sed -i 's|if (!access_ok(u64_to_user_ptr(cmd.result_code), sizeof(result))) return -EFAULT;|if (!ksu_access_ok(u64_to_user_ptr(cmd.result_code), sizeof(result))) return -EFAULT;|' KernelSU/kernel/extension/kpm/kpm.c
-        sed -i 's|names = kvcalloc(cmd.count, sizeof(\*names), GFP_KERNEL);|names = kvmalloc_array(cmd.count, sizeof(*names), GFP_KERNEL \| __GFP_ZERO);|' KernelSU/kernel/supercall/dispatch.c
-        sed -i 's|addrs = kvcalloc(cmd.count, sizeof(\*addrs), GFP_KERNEL);|addrs = kvmalloc_array(cmd.count, sizeof(*addrs), GFP_KERNEL \| __GFP_ZERO);|' KernelSU/kernel/supercall/dispatch.c
-        sed -i 's|^KSU_VERSION     := .*|KSU_VERSION     := 37000|' KernelSU/kernel/Makefile
+        git clone --depth=1 --branch builtin https://git.nya.shirkneko.top:20003/shirkneko/SukiSU.git KernelSU
+        sed -i '/extern int ksu_handle_execveat/d' fs/exec.c
+        sed -i '/ksu_handle_execveat(&fd/d' fs/exec.c
+        sed -i '/extern int ksu_handle_faccessat/d' fs/open.c
+        sed -i '/ksu_handle_faccessat(&dfd/d' fs/open.c
+        sed -i '/extern int ksu_handle_stat/d' fs/stat.c
+        sed -i '/ksu_handle_stat(&dfd/d' fs/stat.c
         echo "=== 验证补丁 ==="
-        grep -n "static_call" KernelSU/kernel/kernel_includes.h
-        grep -n "ksu_access_ok" KernelSU/kernel/extension/kpm/kpm.c
-        grep -n "kvmalloc_array" KernelSU/kernel/supercall/dispatch.c
-        grep -n "KSU_VERSION" KernelSU/kernel/Makefile
+        grep -c "ksu_handle" fs/exec.c fs/open.c fs/stat.c || true
+        ls -la KernelSU/kernel/Kbuild KernelSU/kernel/kbuild-config/version.mk
     - name: Checkout AnyKernel
       uses: actions/checkout@v4
       with:
