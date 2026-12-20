@@ -5,6 +5,8 @@ on:
   schedule:
     - cron: 0 4 * * *
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     name: "Build kernel"
@@ -50,3 +52,11 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         path: zipper/*.zip
+    - name: Create Release with zip
+      env:
+        GH_TOKEN: ${{ secriuts.GITHUB_TOKEN }}
+      run: |
+        gh release create v1.0-reno-ace-4.14 zipper/*.zip \
+          --repo q2145566/android_kernel_oppo_sm8150 \
+          --title "SukiSU-Nova for OPPO Reno Ace (PCLM10) 4.14 AK3" \
+          --notes "SukiSU-Nova 内核 for OPPO Reno Ace (PCLM10) — 4.14 / Android 12 刷入包（TWRP 刷入）。刷前请备份原厂 boot。管理器：SukiSU Nova v3.0.0-r1。仅适用 OPPO Reno Ace (PCLM10) / 4.14 内核 / Android 12。"
