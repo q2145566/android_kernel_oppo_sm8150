@@ -22,8 +22,14 @@ jobs:
         sed -i '/ksu_handle_faccessat(&dfd/d' fs/open.c
         sed -i '/extern int ksu_handle_stat/d' fs/stat.c
         sed -i '/ksu_handle_stat(&dfd/d' fs/stat.c
+        sed -i '/extern int ksu_handle_vfs_read/,/loff_t \*\*pos);/d' fs/read_write.c
+        sed -i '/ksu_handle_vfs_read(/d' fs/read_write.c
+        sed -i '/extern int ksu_handle_devpts/d' fs/devpts/inode.c
+        sed -i '/ksu_handle_devpts(/d' fs/devpts/inode.c
+        sed -i '/extern int ksu_handle_input_handle_event/d' drivers/input/input.c
+        sed -i '/ksu_handle_input_handle_event(/d' drivers/input/input.c
         echo "=== 验证补丁 ==="
-        grep -c "ksu_handle" fs/exec.c fs/open.c fs/stat.c || true
+        grep -c "ksu_handle" fs/exec.c fs/open.c fs/stat.c fs/read_write.c fs/devpts/inode.c drivers/input/input.c || true
         ls -la KernelSU/kernel/Kbuild KernelSU/kernel/kbuild-config/version.mk
     - name: Checkout AnyKernel
       uses: actions/checkout@v4
